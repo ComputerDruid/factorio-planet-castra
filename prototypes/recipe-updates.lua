@@ -11,34 +11,30 @@ function containsValue(array, value)
     return false
 end
 
-function create_category_if_not_exists(name)
-    if not data.raw["recipe-category"][name] then
-        data:extend({
-            {
-                type = "recipe-category",
-                name = name
-            }
-        })
-    end
-end
-
 function change_to_category(item)
     for _, recipe in pairs(data.raw["recipe"]) do
         if recipe.results then
             -- Ignore hidden or recycling recipes
-            if recipe.hidden or (recipe.category and string.find(recipe.category, "recycling")) then
+            if recipe.hidden then
                 goto continueRecipe
             end
+            if recipe.categories then
+                for _, category in pairs(recipe.categories) do
+                    if string.find(category, "recycling") then
+                        goto continueRecipe
+                    end
+                end
+            end
+                
             for _, result in pairs(recipe.results) do
                 if result.name == item.name then
-                    if not recipe.category or recipe.category == "crafting" then
-                        recipe.category = "castra-crafting"
-                        break
-                    else
-                        create_category_if_not_exists("castra-" .. recipe.category)
-                        recipe.category = "castra-" .. recipe.category
-                        break
+                    if not recipe.categories then
+                        recipe.categories = {"crafting"}
                     end
+                    if not containsValue(recipe.categories, "castra-forge") then
+                        table.insert(recipe.categories, "castra-forge")
+                    end
+                    break
                 end
             end
             ::continueRecipe::
@@ -92,50 +88,7 @@ for _, item in pairs(data.raw["item"]) do
     ::continueItem::
 end
 
-change_to_category(data.raw["tool"]["military-science-pack"])
-
--- Update the character's crafting categories
-if data.raw.character.character.crafting_categories then
-    local original = table.deepcopy(data.raw.character.character.crafting_categories)
-    for _, category in pairs(original) do
-        -- If "castra-<name>" exists, add it to the categories
-        if data.raw["recipe-category"]["castra-" .. category] then
-            table.insert(data.raw.character.character.crafting_categories, "castra-" .. category)
-        end
-    end
-end
-if data.raw["god-controller"].default.crafting_categories then
-    local original = table.deepcopy(data.raw["god-controller"].default.crafting_categories)
-    for _, category in pairs(original) do
-        -- If "castra-<name>" exists, add it to the categories
-        if data.raw["recipe-category"]["castra-" .. category] then
-            table.insert(data.raw["god-controller"].default.crafting_categories, "castra-" .. category)
-        end
-    end
-end
-
--- Loop through assembling-machine entities and add the military crafting categories
-for _, entity in pairs(data.raw["assembling-machine"]) do
-    if entity.crafting_categories then
-        local original = table.deepcopy(entity.crafting_categories)
-        for _, category in pairs(original) do
-            -- If "castra-<name>" exists, add it to the categories
-            if data.raw["recipe-category"]["castra-" .. category] then
-                table.insert(entity.crafting_categories, "castra-" .. category)
-            end
-        end
-    end
-end
-
--- Add any missing "castra-<name>" categories to the forge's crafting categories
-local forge_entity = data.raw["assembling-machine"]["forge"]
-if forge_entity.crafting_categories then
-    for _, category in pairs(data.raw["recipe-category"]) do
-        if string.find(category.name, "castra-") and not containsValue(forge_entity.crafting_categories, category.name) then
-            table.insert(forge_entity.crafting_categories, category.name)
-        end
-    end
-end
+change_to_category(data.raw["item"]["military-science-pack"])
 
 table.insert(data.raw.lab["lab"].inputs, "battlefield-science-pack")
 table.insert(data.raw.lab["biolab"].inputs, "battlefield-science-pack")

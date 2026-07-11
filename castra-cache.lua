@@ -7,8 +7,15 @@ local has_item_cache = nil
 local function update_item_cache()
     has_item_cache = {}
     for _, recipe in pairs(game.forces["enemy"].recipes) do
-        if recipe.category and string.find(recipe.category, "recycling") or recipe.hidden then
+        if recipe.hidden then
             goto skip_item_check
+        end
+        if recipe.categories then
+            for _, category in pairs(recipe.categories) do
+                if string.find(category, "recycling") then
+                    goto skip_item_check
+                end
+            end
         end
 
         if recipe.enabled and recipe.products then

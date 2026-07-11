@@ -1,8 +1,8 @@
-require("__base__.prototypes.entity.assemblerpipes")
+local assembler_pic = require("__base__.prototypes.entity.assembler-pictures")
 require("__base__.prototypes.entity.pipecovers")
 require("__base__.prototypes.entity.biter-animations")
 
-local pipe_pic = assembler3pipepictures()
+local pipe_pic = assembler_pic.assembler3pipepictures
 local pipecoverpic = pipecoverspictures()
 
 local box48 = { { -2.4, -2.4 }, { 2.4, 2.4 } }
@@ -35,10 +35,11 @@ local function createDataCollectorSpawn(item_name, icon)
         },
         loot = {
             {
-                item = item_name,
-                probability = 1,
-                count_min = 1,
-                count_max = 1
+                type = "item",
+                name = item_name,
+                independent_probability = 1,
+                amount_min = 1,
+                amount_max = 1
             }
         },
         flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "not-repairable", "breaths-air" },
@@ -115,7 +116,7 @@ data:extend({
         corpse = "big-remnants",
         dying_explosion = "big-explosion",
         resistances = { { type = "poison", percent = 90 } },
-        effect_receiver = { base_effect = { productivity = 0.25, quality = 1 } },
+        effect_receiver = { base_effect = { productivity = 0.25, quality = 0.1 } },
         fluid_boxes = {
             {
                 production_type = "input",
@@ -166,7 +167,7 @@ data:extend({
             },
             reset_animation_when_frozen = true
         },
-        crafting_categories = { "castra-crafting", "castra-chemistry", "castra-electromagnetics", "castra-forge" },
+        crafting_categories = { "castra-forge" },
         crafting_speed = 2,
         impact_category = "metal",
         energy_source = {
@@ -319,34 +320,39 @@ data:extend({
         end)(),
         loot = {
             {
-                item = "advanced-circuit",
-                probability = 1,
-                count_min = 5,
-                count_max = 10
+                type = "item",
+                name = "advanced-circuit",
+                independent_probability = 1,
+                amount_min = 5,
+                amount_max = 10
             },
             {
-                item = "nickel-plate",
-                probability = 1,
-                count_min = 6,
-                count_max = 20
+                type = "item",
+                name = "nickel-plate",
+                independent_probability = 1,
+                amount_min = 6,
+                amount_max = 20
             },
             {
-                item = "electronic-circuit",
-                probability = 1,
-                count_min = 10,
-                count_max = 30
+                type = "item",
+                name = "electronic-circuit",
+                independent_probability = 1,
+                amount_min = 10,
+                amount_max = 30
             },
             {
-                item = "low-density-structure",
-                probability = 1,
-                count_min = 5,
-                count_max = 12
+                type = "item",
+                name = "low-density-structure",
+                independent_probability = 1,
+                amount_min = 5,
+                amount_max = 12
             },
             {
-                item = "electric-engine-unit",
-                probability = 1,
-                count_min = 3,
-                count_max = 8
+                type = "item",
+                name = "electric-engine-unit",
+                independent_probability = 1,
+                amount_min = 3,
+                amount_max = 8
             }
         }
     },
